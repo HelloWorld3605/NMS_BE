@@ -9,6 +9,6 @@ import lombok.*;
 @ToString
 public class UpdateCategoryRequest {
     private String categoryName;
-    private String categoryDescription;
 }
+
 

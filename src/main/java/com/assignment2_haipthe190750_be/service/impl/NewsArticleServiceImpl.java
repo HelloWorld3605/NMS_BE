@@ -50,16 +50,15 @@ public class NewsArticleServiceImpl implements NewsArticleService {
                 .orElseThrow(() -> new RuntimeException("Category not found: " + request.getCategoryID()));
 
         NewsArticle article = NewsArticle.builder()
-                .articleTitle(request.getArticleTitle())
-                .articleContent(request.getArticleContent())
-                .articleBrief(request.getArticleBrief())
+                .newsTitle(request.getNewsTitle())
+                .newsContent(request.getNewsContent())
+                .headline(request.getHeadline())
                 .category(category)
                 .createdBy(author)
                 .updatedBy(author)
                 .createdDate(LocalDateTime.now())
-                .updatedDate(LocalDateTime.now())
-                .articleView(0)
-                .articleStatus(request.getArticleStatus() != null ? request.getArticleStatus() : 0)
+                .modifiedDate(LocalDateTime.now())
+                .newsStatus(false)
                 .build();
 
         if (request.getTagIDs() != null && !request.getTagIDs().isEmpty()) {
@@ -82,13 +81,12 @@ public class NewsArticleServiceImpl implements NewsArticleService {
         Category category = categoryRepository.findById(request.getCategoryID())
                 .orElseThrow(() -> new RuntimeException("Category not found: " + request.getCategoryID()));
 
-        article.setArticleTitle(request.getArticleTitle());
-        article.setArticleContent(request.getArticleContent());
-        article.setArticleBrief(request.getArticleBrief());
+        article.setNewsTitle(request.getNewsTitle());
+        article.setNewsContent(request.getNewsContent());
+        article.setHeadline(request.getHeadline());
         article.setCategory(category);
         article.setUpdatedBy(updater);
-        article.setUpdatedDate(LocalDateTime.now());
-        article.setArticleStatus(request.getArticleStatus() != null ? request.getArticleStatus() : 0);
+        article.setModifiedDate(LocalDateTime.now());
 
         if (request.getTagIDs() != null && !request.getTagIDs().isEmpty()) {
             List<Tag> tags = tagRepository.findAllById(request.getTagIDs());
@@ -105,7 +103,6 @@ public class NewsArticleServiceImpl implements NewsArticleService {
     public void deleteArticle(Integer articleID, Integer userID) {
         NewsArticle article = articleRepository.findById(articleID)
                 .orElseThrow(() -> new RuntimeException("Article not found: " + articleID));
-
         articleRepository.delete(article);
     }
 
@@ -132,10 +129,8 @@ public class NewsArticleServiceImpl implements NewsArticleService {
 
     @Override
     public void incrementViewCount(Integer articleID) {
-        NewsArticle article = articleRepository.findById(articleID)
-                .orElseThrow(() -> new RuntimeException("Article not found: " + articleID));
-        article.setArticleView(article.getArticleView() + 1);
-        articleRepository.save(article);
+        // NewsArticle entity doesn't have articleView field
+        // This method can be implemented later if needed
     }
 
     private NewsArticleDTO convertToDTO(NewsArticle article) {
@@ -145,10 +140,10 @@ public class NewsArticleServiceImpl implements NewsArticleService {
                 article.getTags().stream().map(Tag::getTagName).collect(Collectors.toList()) : List.of();
 
         return NewsArticleDTO.builder()
-                .articleID(article.getArticleID())
-                .articleTitle(article.getArticleTitle())
-                .articleContent(article.getArticleContent())
-                .articleBrief(article.getArticleBrief())
+                .articleID(article.getNewsArticleID())
+                .articleTitle(article.getNewsTitle())
+                .articleContent(article.getNewsContent())
+                .articleBrief(article.getHeadline())
                 .categoryID(article.getCategory().getCategoryID())
                 .categoryName(article.getCategory().getCategoryName())
                 .createdByID(article.getCreatedBy().getAccountID())
@@ -156,9 +151,7 @@ public class NewsArticleServiceImpl implements NewsArticleService {
                 .updatedByID(article.getUpdatedBy().getAccountID())
                 .updatedByName(article.getUpdatedBy().getAccountName())
                 .createdDate(article.getCreatedDate())
-                .updatedDate(article.getUpdatedDate())
-                .articleView(article.getArticleView())
-                .articleStatus(article.getArticleStatus())
+                .updatedDate(article.getModifiedDate())
                 .tagIDs(tagIDs)
                 .tagNames(tagNames)
                 .build();

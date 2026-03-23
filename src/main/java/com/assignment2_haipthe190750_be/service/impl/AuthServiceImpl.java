@@ -1,4 +1,4 @@
-package com.assignment2_haipthe190750_be.service;
+package com.assignment2_haipthe190750_be.service.impl;
 
 import com.assignment2_haipthe190750_be.dto.request.AuthRequest;
 import com.assignment2_haipthe190750_be.dto.request.RegisterRequest;
@@ -7,6 +7,7 @@ import com.assignment2_haipthe190750_be.dto.response.CustomUserDetails;
 import com.assignment2_haipthe190750_be.entity.SystemAccount;
 import com.assignment2_haipthe190750_be.repository.SystemAccountRepository;
 import com.assignment2_haipthe190750_be.security.JwtService;
+import com.assignment2_haipthe190750_be.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +19,6 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse register(RegisterRequest request) {
-        // Check if email already exists
         if (accountRepository.existsByAccountEmail(request.getAccountEmail())) {
             return AuthResponse.builder()
                     .message("Email already registered")
@@ -26,17 +26,15 @@ public class AuthServiceImpl implements AuthService {
                     .build();
         }
 
-        // Create new account without password hashing
         SystemAccount account = SystemAccount.builder()
                 .accountName(request.getAccountName())
                 .accountEmail(request.getAccountEmail())
-                .accountPassword(request.getPassword()) // Direct password without hashing
+                .accountPassword(request.getPassword()) // Không hash mật khẩu
                 .accountRole(request.getAccountRole())
                 .build();
 
         SystemAccount savedAccount = accountRepository.save(account);
 
-        // Generate JWT token
         CustomUserDetails userDetails = CustomUserDetails.fromEntity(savedAccount);
         String accessToken = jwtService.generateAccessToken(userDetails);
 
@@ -53,7 +51,6 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse login(AuthRequest request) {
-        // Find account by email
         var account = accountRepository.findByAccountEmail(request.getEmail());
 
         if (account.isEmpty()) {
@@ -65,7 +62,6 @@ public class AuthServiceImpl implements AuthService {
 
         SystemAccount systemAccount = account.get();
 
-        // Compare password without hashing
         if (!systemAccount.getAccountPassword().equals(request.getPassword())) {
             return AuthResponse.builder()
                     .message("Invalid password")
@@ -73,7 +69,6 @@ public class AuthServiceImpl implements AuthService {
                     .build();
         }
 
-        // Generate JWT token
         CustomUserDetails userDetails = CustomUserDetails.fromEntity(systemAccount);
         String accessToken = jwtService.generateAccessToken(userDetails);
 

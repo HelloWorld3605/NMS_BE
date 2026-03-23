@@ -1,6 +1,6 @@
-package edu.lms.sercurity;
+package com.assignment2_haipthe190750_be.security;
 
-import edu.lms.dto.CustomUserDetails;
+import com.assignment2_haipthe190750_be.dto.response.CustomUserDetails;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;

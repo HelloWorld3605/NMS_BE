@@ -34,7 +34,6 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryDTO createCategory(CreateCategoryRequest request) {
         Category category = Category.builder()
                 .categoryName(request.getCategoryName())
-                .categoryDescription(request.getCategoryDescription())
                 .build();
 
         Category savedCategory = categoryRepository.save(category);
@@ -47,7 +46,6 @@ public class CategoryServiceImpl implements CategoryService {
                 .orElseThrow(() -> new RuntimeException("Category not found: " + categoryID));
 
         category.setCategoryName(request.getCategoryName());
-        category.setCategoryDescription(request.getCategoryDescription());
 
         Category updatedCategory = categoryRepository.save(category);
         return convertToDTO(updatedCategory);
@@ -78,8 +76,8 @@ public class CategoryServiceImpl implements CategoryService {
         return CategoryDTO.builder()
                 .categoryID(category.getCategoryID())
                 .categoryName(category.getCategoryName())
-                .categoryDescription(category.getCategoryDescription())
                 .build();
     }
 }
+
 

@@ -10,6 +10,6 @@ import lombok.*;
 public class CategoryDTO {
     private Integer categoryID;
     private String categoryName;
-    private String categoryDescription;
 }
+
 

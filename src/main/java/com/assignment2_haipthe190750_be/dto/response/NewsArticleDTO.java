@@ -22,9 +22,8 @@ public class NewsArticleDTO {
     private String updatedByName;
     private LocalDateTime createdDate;
     private LocalDateTime updatedDate;
-    private Integer articleView;
-    private Integer articleStatus;
     private List<Integer> tagIDs;
     private List<String> tagNames;
 }
+
 

@@ -1,14 +1,14 @@
-package edu.lms.config;
+package com.assignment2_haipthe190750_be.config;
 
-import edu.lms.sercurity.JwtAuthenticationFilter;
+
+import com.assignment2_haipthe190750_be.security.JwtAuthenticationFilter;
+import com.assignment2_haipthe190750_be.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -18,14 +18,13 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
-import java.util.Map;
 
 @Configuration
-//@EnableWebSecurity
 @RequiredArgsConstructor
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
-    private final UserDetailsService userDetailsService;
+    private final CustomUserDetailsService customUserDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
@@ -33,7 +32,7 @@ public class SecurityConfig {
         http.cors((cors)->{cors.configurationSource(corsConfigurationSource());})
                 .csrf((csrf)-> csrf.disable())
                 .authorizeHttpRequests((authorize)-> {
-                    authorize.requestMatchers("/api/v1/auth/**", "/api/v1/public/courses/**").permitAll()
+                    authorize.requestMatchers("/api/v1/auth/**", "/api/v1/public/**", "/api/auth/**", "/api/public/**").permitAll()
                             .anyRequest().authenticated();}
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -43,13 +42,13 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        UrlBasedCorsConfigurationSource corsConfigurationSource = new UrlBasedCorsConfigurationSource();  // down-casting
+        UrlBasedCorsConfigurationSource corsConfigurationSource = new UrlBasedCorsConfigurationSource();  
 
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         corsConfiguration.addAllowedOrigin("http://localhost:5173");
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         corsConfiguration.addAllowedHeader("*");
-        corsConfiguration.setAllowCredentials(true); // Để dùng cookie lưu và nhận token
+        corsConfiguration.setAllowCredentials(true);
 
         corsConfigurationSource.registerCorsConfiguration("/**", corsConfiguration);
 
@@ -63,13 +62,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager() throws Exception {
-        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService);
-        daoAuthenticationProvider.setPasswordEncoder(passwordEncoder());
-
-        ProviderManager providerManager = new ProviderManager(daoAuthenticationProvider);
-
-        return providerManager;
+    public AuthenticationManager authenticationManager(org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
 
 }

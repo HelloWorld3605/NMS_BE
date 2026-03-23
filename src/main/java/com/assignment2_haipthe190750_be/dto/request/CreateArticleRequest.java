@@ -9,11 +9,11 @@ import java.util.List;
 @AllArgsConstructor
 @ToString
 public class CreateArticleRequest {
-    private String articleTitle;
-    private String articleContent;
-    private String articleBrief;
+    private String newsTitle;
+    private String newsContent;
+    private String headline;
     private Integer categoryID;
     private List<Integer> tagIDs;
-    private Integer articleStatus;
 }
+
 
